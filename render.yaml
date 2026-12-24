@@ -1,0 +1,20 @@
+# Free, single-instance educational demo. See DEPLOY_ON_RENDER.md for persistent storage.
+services:
+  - type: web
+    name: easyrent
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: EASYRENT_PUBLIC_MODE
+        value: "1"
+      - key: EASYRENT_BIND_HOST
+        value: "0.0.0.0"
+      - key: EASYRENT_DB_PATH
+        value: /app/data/easyrent.sqlite
+      - key: EASYRENT_DEMO_ACCOUNTS
+        value: "0"
+      - key: EASYRENT_ADMIN_PASSWORD
+        sync: false

@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+dist
+cpp/bin
+data
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.env
+.env.*
+*.zip
+*.tar.gz
+.vscode

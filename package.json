@@ -1,0 +1,19 @@
+{
+  "name": "easyrent-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "dev": "node scripts/build-web.mjs && node scripts/build-cpp.mjs && node scripts/dev.mjs",
+    "test": "node scripts/build-web.mjs && node scripts/test.mjs && node scripts/test-hosted-admin.mjs",
+    "build:cpp": "node scripts/build-cpp.mjs",
+    "start:cpp": "node scripts/build-web.mjs && node scripts/build-cpp.mjs && node scripts/start-cpp.mjs",
+    "test:cpp": "node scripts/build-web.mjs && node scripts/build-cpp.mjs && node scripts/test-cpp.mjs",
+    "test:public": "node scripts/build-web.mjs && node scripts/build-cpp.mjs && node scripts/test-public.mjs",
+    "test:all": "node scripts/build-web.mjs && node scripts/build-cpp.mjs && node scripts/test.mjs && node scripts/test-hosted-admin.mjs && node scripts/test-cpp.mjs && node scripts/test-public.mjs"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}
