@@ -3,8 +3,12 @@ FROM node:24-bookworm-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends g++ tar gzip \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY package.json easyrent-source.tgz ./
-RUN tar -xzf easyrent-source.tgz && rm easyrent-source.tgz
+COPY package.json ./
+COPY scripts/ ./scripts/
+COPY cpp/ ./cpp/
+COPY web/ ./web/
+COPY worker/ ./worker/
+COPY drizzle/ ./drizzle/
 RUN npm run build && npm run build:cpp
 
 FROM node:24-bookworm-slim AS runtime
