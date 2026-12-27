@@ -1,0 +1,3 @@
+INSERT INTO users (id,name,role,demo) VALUES ('USR-101','Anuj Gupta','owner',1),('USR-102','Anuj Sharma','owner',1),('USR-201','Naman Mittal','renter',1);
+--> statement-breakpoint
+INSERT INTO listings (id,owner_id,name,category,description,location,rate,quantity,image,demo) VALUES ('LST-001','USR-101','Sony A7III Camera','Electronics','Mirrorless camera with 28–70mm lens','Downtown Studio',450,2,'camera',1),('LST-002','USR-102','Trek Marlin Mountain Bike','Vehicles','21-speed mountain bicycle with helmet','Green Park',200,3,'bike',1),('LST-003','USR-101','MacBook Pro M2 (16GB)','Computing','Fast laptop for video editing and coding','Tech Hub',800,1,'laptop',1);

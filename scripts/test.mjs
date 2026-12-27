@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import worker from '../dist/server/index.js';
+import {localDB} from './local-db.mjs';
+const env={DB:localDB()},cookies={};
+async function call(path,method='GET',body,who,expected=200){const r=await worker.fetch(new Request('https://easyrent.test/api'+path,{method,headers:{...(cookies[who]?{Cookie:cookies[who]}:{}),...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}),env);const result=await r.json();assert.equal(r.status,expected,JSON.stringify(result));if(r.headers.has('set-cookie'))cookies[who]=r.headers.get('set-cookie').split(';')[0];return result;}
+assert.equal((await call('/listings')).listings.length,3);
+await call('/register','POST',{name:'Owner QA',email:'owner@example.test',password:'qa-owner-secret',role:'owner'},'owner');
+await call('/register','POST',{name:'Renter QA',email:'renter@example.test',password:'qa-renter-secret',role:'renter'},'renter');
+const l=await call('/listings','POST',{name:'QA Projector',category:'Electronics',description:'Test item',location:'Campus',rate:200,quantity:1},'owner',201);
+const date=offset=>new Date(Date.now()+offset*864e5).toISOString().slice(0,10);
+const b=await call('/bookings','POST',{listingId:l.id,start:date(1),end:date(3)},'renter',201);
+assert.equal((await call('/mine','GET',undefined,'renter')).bookings[0].total,400);
+await call('/bookings/'+b.id,'PATCH',{status:'Approved'},'renter',403);
+await call('/bookings/'+b.id,'PATCH',{status:'Approved'},'owner');
+await call('/bookings/'+b.id,'PATCH',{status:'Paid',method:'Mock gateway'},'renter');
+await call('/bookings/'+b.id,'PATCH',{status:'Paid',method:'Mock gateway'},'renter',409);
+assert.equal((await call('/mine','GET',undefined,'renter')).bookings[0].status,'Paid');
+assert.ok((await call('/mine','GET',undefined,'renter')).bookings[0].receipt_id);
+assert.equal((await call('/listings')).listings.find(x=>x.id===l.id).quantity,0);
+await call('/logout','POST',{},'owner');
+await call('/mine','GET',undefined,'owner',401);
+await call('/login','POST',{email:'owner@example.test',password:'qa-owner-secret'},'owner');
+assert.equal((await call('/mine','GET',undefined,'owner')).listings.length,1);
+await call('/demo','POST',{role:'renter'},'demo');
+assert.equal((await call('/session','GET',undefined,'demo')).user.demo,true);
+console.log('PASS: catalog, registration/login, listing creation, role checks, booking, owner approval, mock payment, inventory decrement, receipt, logout and demo session');
